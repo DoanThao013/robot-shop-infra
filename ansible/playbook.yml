@@ -1,0 +1,62 @@
+---
+- name: Setup Kubernetes namespaces
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Tạo các namespace
+      kubernetes.core.k8s:
+        name: "{{ item }}"
+        api_version: v1
+        kind: Namespace
+        state: present
+      loop:
+        - staging
+        - production
+        - monitoring
+        - argocd
+
+    - name: Tạo ServiceAccount với Workload Identity
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: ServiceAccount
+          metadata:
+            name: robot-shop-sa
+            namespace: production
+            annotations:
+              iam.gke.io/gcp-service-account: "robot-shop-gsa@project-669c83f6-d64c-4648-b15.iam.gserviceaccount.com"
+
+    - name: ResourceQuota production
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: ResourceQuota
+          metadata:
+            name: production-quota
+            namespace: production
+          spec:
+            hard:
+              requests.cpu: "4"
+              requests.memory: 4Gi
+              limits.cpu: "8"
+              limits.memory: 8Gi
+
+    - name: ResourceQuota staging
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: ResourceQuota
+          metadata:
+            name: staging-quota
+            namespace: staging
+          spec:
+            hard:
+              requests.cpu: "2"
+              requests.memory: 2Gi
+              limits.cpu: "4"
+              limits.memory: 4Gi
