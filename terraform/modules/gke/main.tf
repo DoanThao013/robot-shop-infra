@@ -30,7 +30,7 @@ resource "google_container_node_pool" "primary_nodes" {
   location   = var.zone      # đổi từ region → zone cụ thể
   cluster    = google_container_cluster.primary.name
   project    = var.project_id
-  node_count = 2             # 2 node đúng như thiết kế
+  node_count = 4             # 2 node đúng như thiết kế
 
   node_config {
     machine_type = "e2-medium"
